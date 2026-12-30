@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_blank">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ยอดเงินประจำวัน</title>
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-title" content="ยอดเงิน">
+
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7fb;color:#1f2633;font:15px/1.5 Anuphan,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.nav{background:#fff;border-bottom:1px solid #e6e9f0;display:flex;align-items:center;gap:12px;padding:12px 18px}
+.mark{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#1a6fe0,#1438a6);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px}
+.st{font-weight:600;font-size:16px;line-height:1.3}.st small{display:block;font-weight:400;font-size:12.5px;color:#7a8499}
+.hero{background:linear-gradient(180deg,#cfe0ff,#eaf1ff 70%,#f5f7fb);padding:22px 14px 46px;text-align:center}
+.hero h1{margin:0 0 10px;font-size:24px;font-weight:600}
+.hero input{border-radius:99px;padding:6px 18px;text-align:center}.hero div{font-size:13px;color:#56607a;margin-top:6px}
+main{max-width:1100px;margin:-28px auto 0;padding:0 14px 24px}
+.card{background:#fff;border-radius:16px;box-shadow:0 4px 18px #1f3a7a14;padding:18px 16px;margin-bottom:14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 14px;align-items:start}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 14px}
+.kpis span{font-size:14px;opacity:.75}.kpis b{display:block;font-size:36px;font-weight:600;line-height:1.3}
+h2{margin:0 0 6px;font-size:24px;font-weight:600;display:flex;align-items:center;gap:10px}
+h2:before{content:"";width:5px;height:24px;border-radius:9px;background:#1a6fe0}
+.am h2:before{background:#00a3e0}
+h3{margin:14px 0 6px;font-size:15px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pill{font-size:12.5px;font-weight:500;padding:3px 11px;border-radius:99px;background:#e7f6ee;color:#137a46;white-space:nowrap}
+.pill.bad{background:#fdecef;color:#d60028}.pill.amber{background:#fff1d6;color:#9a6200}
+.kpis.four{grid-template-columns:1fr 1fr;gap:0 12px}.kpis.four b{font-size:25px}
+@media(min-width:800px){.kpis.four{grid-template-columns:repeat(4,1fr)}.kpis.four b{font-size:32px}}.pill:empty{display:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:13px;color:#7a8499;margin-top:8px}
+input,textarea,button{font:inherit;font-size:16px;border:1px solid #d9dee9;border-radius:8px;padding:9px 12px;background:#fff;color:#1f2633}
+label input,label textarea{width:100%;display:block;margin-top:3px}
+input[inputmode=decimal]{text-align:right;font-size:19px;font-weight:500}
+input[type=file]{width:100%}
+.row input[type=checkbox]{display:inline-block;width:auto;margin:0 8px 0 0;vertical-align:middle}
+button{cursor:pointer;background:#1a6fe0;color:#fff;border:0;font-weight:600;min-height:50px;width:100%}
+button.alt{background:#fff;color:#1a6fe0;border:1px solid #bfd2f5}
+button:disabled{opacity:.5}
+.sys{font-size:12.5px;color:#7a8499;text-align:right;margin-top:5px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #eef0f5;padding:9px 0}
+.row small{display:block;color:#7a8499;font-size:12.5px}
+.row b{font-weight:600}
+.ok{color:#137a46;font-weight:600;text-align:right}.bad{color:#d60028;font-weight:600;text-align:right}
+.total{background:linear-gradient(135deg,#1a6fe0,#1438a6);color:#fff}
+.total small{display:block;opacity:.85}
+.big{font-size:38px;font-weight:600;line-height:1.3}
+img{max-width:100%;border-radius:8px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -4px 18px #1f3a7a22;padding:10px 14px 14px;z-index:5}
+.barin{max-width:1100px;margin:0 auto;font-size:13.5px;color:#56607a}
+.barin input{width:100%;margin:6px 0}.barin .two{margin-top:6px}
+button.pass{background:#137a46}
+.stamp{display:inline-block;border:2px solid #137a46;color:#137a46;border-radius:6px;padding:1px 8px;font-weight:600;transform:rotate(-3deg)}
+.stamp.back{border-color:#d60028;color:#d60028}
+.tabs{display:flex;background:#fff;border-bottom:1px solid #e6e9f0}.tabs button{flex:1;background:none;color:#7a8499;border-radius:0;min-height:46px;border-bottom:3px solid transparent}.tabs button.on{color:#1a6fe0;border-bottom-color:#1a6fe0}
+.month{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #d9dee9;border-radius:99px;padding:2px 6px;color:#1f2633}
+.month button{width:40px;min-height:36px;background:none;color:#1a6fe0;padding:0;font-size:20px}.month b{min-width:140px;font-size:15px}
+table{width:100%;border-collapse:collapse}td,th{text-align:right;padding:8px 0;border-bottom:1px solid #eef0f5}th{font-size:12px;color:#7a8499;font-weight:500}td:first-child,th:first-child{text-align:left}td.dept{font-weight:600;background:#f5f7fb;padding-left:8px;text-align:left}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:8px}.cal i{font-style:normal;text-align:center;font-size:12px;color:#7a8499}
+.cal div{height:42px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f3f5f9;color:#a5aec0;cursor:pointer}
+.cal .ok{background:#e7f6ee;color:#137a46}.cal .wait{background:#fff1d6;color:#9a6200;font-weight:600}.cal .mid{background:#e8f0fd;color:#1a6fe0}.cal .none{background:#fff;border:1.5px dashed #d60028;color:#d60028}
+.cal .s:after,.cal .v:after{content:"";width:5px;height:5px;border-radius:9px;background:#d60028}.cal .v:after{background:#1a6fe0}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#56607a;margin-top:10px}
+#msg{color:#d60028;font-weight:600;text-align:center}
+#msg:not(:empty){background:#fff;border-radius:12px;padding:10px;margin-bottom:10px;box-shadow:0 4px 18px #1f3a7a14}
+</style>
+</head>
+<body>
+<div class="nav"><div class="mark">ปตท.</div><div class="st">ปตท. บ้านเชียงยืน<small>อุดรธานี<span id="who"></span></small></div></div>
+<div id="tabs"></div>
+<div class="hero"><h1 id="title">ยอดเงินประจำวัน</h1><div id="datebox"></div></div>
+<main><div id="msg"></div><div id="app"><div class="card">กำลังโหลด... ถ้าข้อความนี้ค้าง แปลว่าวางไฟล์ Index.html ไม่ครบ หรือมีข้อผิดพลาดด้านบน</div></div></main>
+<script>
+window.onerror = function (m, src, line) { document.getElementById('msg').textContent = 'ข้อผิดพลาด: ' + m + ' (บรรทัด ' + line + ')'; };
+</script>
+<script>
+// วางลิงก์เว็บแอป Apps Script (ลงท้าย /exec) ระหว่างเครื่องหมายคำพูดด้านล่าง
+var API_URL = 'https://script.google.com/macros/s/AKfycbz51Cmbkm5A7DVrS-hwjeuNaSBQxqC5MBT6b-4yqb5U3jFTZbGs2dpuv41GTDCtB6pV/exec';
+
+/* ทำให้ google.script.run ใช้งานได้จากเว็บภายนอก */
+window.google = { script: {} };
+Object.defineProperty(window.google.script, 'run', { get: function () {
+  var ok = function () {}, bad = function () {};
+  var run = {
+    withSuccessHandler: function (f) { ok = f; return run; },
+    withFailureHandler: function (f) { bad = f; return run; }
+  };
+  ['getDay','readPdfs','submit','submitSlip','holdDeposit','review','overview','getImage'].forEach(function (fn) {
+    run[fn] = function () {
+      var args = [].slice.call(arguments);
+      if (!/^https:.*\/exec$/.test(API_URL)) { bad(new Error('ยังไม่ได้ใส่ลิงก์ /exec ในไฟล์ index.html')); return; }
+      fetch(API_URL, { method: 'POST', credentials: 'omit', body: JSON.stringify({ fn: fn, args: args }) })
+        .then(function (r) { return r.json(); })
+        .then(function (r) { if (r.ok) ok(r.data); else bad(new Error(r.error)); },
+              function () { bad(new Error('เชื่อมต่อระบบไม่ได้ ตรวจอินเทอร์เน็ต ถ้ากำลังส่งข้อมูล ให้รีเฟรชดูก่อนว่าบันทึกแล้วหรือยัง')); });
+    };
+  });
+  return run;
+}});
+</script>
+<script>
+var CODE = '', DATE = '', USER = null, DAY = null;
+var SYSTEM = [['pay1','นำเงินออก กะเช้า'],['pay2','นำเงินออก กะบ่าย'],['tCash','ตราสาร: เงินสด'],['tCredit','Credit card'],['tFleet','Fleet card'],['tBlue','blueplus+'],['tQr','QR'],['tTotal','ยอดรวมตราสาร'],['apos1','อเมซอนระบบ กะเช้า'],['apos2','อเมซอนระบบ กะบ่าย']];
+var GROUPS = [
+  ['น้ำมัน: เงินนับจริง', [['d1','Drop กะเช้า'],['s2','ส่งเงินกะเช้า'],['d3','Drop กะบ่าย'],['s4','ส่งเงินกะบ่าย'],['bag','ถุงเงินน้ำมัน']]],
+  ['อเมซอน: เงินนับจริง', [['am1','กะเช้า'],['am2','กะบ่าย'],['abag','ถุงเงินอเมซอน']]],
+  ['ใบปิดวัน', [['close','ยอดขายใบปิดวันน้ำมัน']]]
+];
+var READ = null, SYSV = {}, VIEW = 'day', OVER = [], MONTH = '';
+var KIND = {pdf:'PDF จาก POS', photo:'รูปภาพแนบ', slip:'สลิปฝากเงิน'};
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s == null ? '' : s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function money(n){return Number(n).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function fail(e){if(window.scrollTo)window.scrollTo(0,0);$('msg').textContent = e.message.replace(/^Error: /,'');busy(false)}
+function busy(b){[].forEach.call(document.querySelectorAll('button'),function(x){x.disabled=b||x.hasAttribute('data-off')})}
+function run(ok){$('msg').textContent='';busy(true);return google.script.run.withSuccessHandler(function(r){busy(false);ok(r)}).withFailureHandler(fail)}
+function today(){var d=new Date(Date.now()-86400000);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
+
+function login(){
+  $('app').innerHTML='<div class="card" style="max-width:420px;margin:0 auto"><h2>เข้าใช้งาน</h2><label>รหัสประจำตัว<input id="code" type="password" autocomplete="off"></label><p><button onclick="enter()">เข้าใช้งาน</button></p></div>';
+}
+function enter(){CODE=$('code').value.trim();DATE=today();load()}
+function load(){run(function(r){DAY=r;USER=r.user;show()}).getDay(CODE,DATE)}
+function setDate(v){if(v){VIEW='day';DATE=v;READ=null;load()}}
+
+function show(){
+  var r=DAY.record, canEdit=!r||r.status==='ส่งกลับแก้', h='';
+  tabs_();
+  $('who').textContent=' · สาขา '+USER.branch+' · '+USER.name;
+  $('title').textContent=USER.owner?'ตรวจยอดเงินประจำวัน':'นับเงินประจำวัน';
+  $('datebox').innerHTML='<input type="date" value="'+DATE+'" onchange="setDate(this.value)"><div>'+esc(new Date(DATE+'T12:00:00').toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+' · สถานะ: <b>'+esc(r?r.status:'ยังไม่ส่ง')+'</b></div>';
+  if(USER.owner) h+=queue_();
+  h+=pending_();
+  if(r&&r.status==='รอสลิป') h+=slip_(r);
+  if(r) h+=review_(r);
+  if(canEdit) h+=form_(r);
+  if(USER.owner) h+=bar_(r);
+  $('app').innerHTML=h;
+  if(document.body) document.body.style.paddingBottom=USER.owner?'190px':'0';
+  if(canEdit) calc();
+  if(r&&USER.owner) DAY.files.forEach(function(f,i){
+    if(f.mime.indexOf('image/')===0) google.script.run.withSuccessHandler(function(src){var e=$('img'+i);if(e)e.src=src}).withFailureHandler(fail).getImage(CODE,f.id);
+  });
+}
+function row_(a,b){return '<div class="row"><span>'+a+'</span><b>'+b+'</b></div>'}
+function diff_(d){return d?(d>0?'+':'')+money(d):'ตรง'}
+function check_(c){return '<div class="row"><div>'+c.name+'<small>'+money(c.a)+' / '+money(c.b)+'</small></div><div class="'+(c.diff?'bad':'ok')+'">'+diff_(c.diff)+'</div></div>'}
+function review_(r){
+  var x=r.result, d=r.data, h='', fuel='', amz='', slip='', short=0, shortAm=0;
+  x.checks.forEach(function(c){
+    if(c.name.indexOf('อเมซอน')===0){amz+=check_(c);shortAm+=Math.round(c.diff*100)}
+    else if(c.name.indexOf('ยอดต้องฝาก')===0) slip+=check_(c);
+    else {fuel+=check_(c);if(c.name.indexOf('น้ำมัน')===0)short+=Math.round(c.diff*100)}
+  });
+  var pill=function(v){return '<span class="pill'+(v?' bad':'')+'">'+(v?(v<0?'เงินขาด':'เงินเกิน'):'ตรง')+'</span>'};
+  if(r.returnNote) h+='<div class="card bad">เหตุผลที่ส่งกลับ: '+esc(r.returnNote)+'</div>';
+  h+='<div class="kpis">';
+  if(d.tTotal!=null&&d.tTotal!=='') h+='<div class="card"><span>ยอดขายน้ำมันรวม</span><b>'+money(d.tTotal)+'</b></div>';
+  h+='<div class="card total"><span>ยอดฝากธนาคาร</span><b>'+money(x.deposit)+'</b><small>หักถุงเงินทั้งหมด '+money(x.bags)+'</small>'+(r.status==='รอสลิป'?'<small>ยังไม่ส่งสลิป</small>':'')+'</div>';
+  h+='<div class="card"><span>เงินสดน้ำมัน ขาด / เกิน</span><b class="'+(short?'bad':'ok')+'" style="text-align:left">'+diff_(short/100)+'</b><span>'+(x.bad?'ไม่ตรงทั้งหมด '+x.bad+' จุด':'ตรงทุกจุด')+'</span></div></div>';
+  h+='<div class="cols"><div><div class="card"><h2>น้ำมัน</h2><h3>เทียบยอด'+pill(short)+'</h3>'+fuel;
+  var pay=[['tCash','เงินสด'],['tQr','QR'],['tCredit','Credit card'],['tFleet','Fleet card'],['tBlue','blueplus+']].filter(function(k){return d[k[0]]!=null&&d[k[0]]!==''});
+  if(pay.length){h+='<h3>ช่องทางรับเงิน</h3>';pay.forEach(function(k){h+=row_(k[1],money(d[k[0]]))})}
+  if(d.manual&&d.manual.length) h+='<div class="row bad">มียอดระบบที่กรอกเอง (ไม่ได้อ่านจาก PDF): '+d.manual.map(label_).join(', ')+'</div>';
+  (d.warnings||[]).forEach(function(w){h+='<div class="row">'+esc(w)+'</div>'});
+  h+='</div></div><div><div class="card am"><h2>อเมซอน</h2><h3>เงินสด'+pill(shortAm)+'</h3>'+amz+'</div><div class="card"><h2>อื่น ๆ</h2>';
+  if(Number(d.extra)) h+='<div class="row"><div>เงินเพิ่มเติม<small>'+esc(d.extraNote)+'</small></div><div class="ok">+'+money(d.extra)+'</div></div>';
+  if(d.slipDates&&d.slipDates.length>1) h+='<div class="row"><div>สลิปรวม '+d.slipDates.length+' วัน<small>'+d.slipDates.map(thd).join(', ')+' · อนุมัติหรือส่งกลับ มีผลทุกวันในสลิป</small></div><b>'+money(d.slip)+'</b></div>';
+  if(d.approveNote) h+='<div class="row"><div>หมายเหตุการอนุมัติ<small>'+esc(d.approveNote)+' '+who_(d)+'</small></div></div>';
+  h+=slip+'<div class="row"><div>หมายเหตุ<small>'+esc(r.note||'-')+'</small></div></div></div><div class="card"><h2>หลักฐาน</h2>';
+  ['slip','photo','pdf'].forEach(function(k){
+    h+='<h3>'+KIND[k]+'</h3>';
+    DAY.files.forEach(function(f,i){if(f.kind!==k)return;
+      h+='<div>'+(f.url?'<a href="'+esc(f.url)+'" rel="noopener">'+esc(f.name)+'</a>':esc(f.name))+(USER.owner&&f.mime.indexOf('image/')===0?'<br><img id="img'+i+'" alt="'+esc(f.name)+'">':'')+'</div>'});
+  });
+  h+='</div>';
+  return h+'</div></div>';
+}
+function decide(ok){
+  var note=$('reason').value.trim(), r=DAY.record;
+  if(!note&&(!ok||r.result.bad||(r.data.manual||[]).length)){alert(ok?'ยอดมีจุดไม่ตรง กรุณาใส่หมายเหตุว่าอนุมัติเพราะอะไร':'กรุณาใส่เหตุผลที่ส่งกลับ');$('reason').focus();return}
+  run(load).review(CODE,DATE,ok,note);
+}
+function label_(k){return SYSTEM.filter(function(f){return f[0]===k})[0][1]}
+function sys_(d){
+  var v=READ?READ.values:{}, h='';
+  SYSV={};
+  SYSTEM.forEach(function(f){
+    var k=f[0], x=v[k]!=null?v[k]:(d[k]!=null&&(d.manual||[]).indexOf(k)<0?d[k]:null);
+    if(x!=null)SYSV[k]=x;
+    h+=x!=null?row_(f[1],money(x)):'<label>'+f[1]+' (ยังไม่ได้อ่านจาก PDF กรอกเองได้ แต่จะถูกแจ้งผู้ตรวจ)<input id="f_'+k+'" inputmode="decimal"></label>';
+  });
+  if(READ){var top='';READ.problems.forEach(function(p){top+='<div class="bad" style="text-align:left">'+esc(p)+'</div>'});h=top+'<div>ไฟล์: '+READ.names.map(esc).join(', ')+'</div>'+h}
+  return h;
+}
+function say_(t,bad){var e=$('pdfMsg');if(e){e.textContent=t;e.style.color=bad?'#d60028':'#1a6fe0'}}
+function text_(file){
+  if(!window.pdfjsLib)return Promise.reject(new Error('โหลดตัวอ่าน PDF ไม่ได้ ตรวจอินเทอร์เน็ตแล้วรีเฟรช'));
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https:'+'/'+'/cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  return file.arrayBuffer().then(function(buf){return pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise}).then(function(doc){
+    var pages=[];for(var i=1;i<=doc.numPages;i++)pages.push(doc.getPage(i).then(function(p){return p.getTextContent()}).then(lines_));
+    return Promise.all(pages).then(function(a){return a.join('\n')});
+  });
+}
+function lines_(c){
+  var it=c.items.filter(function(i){return i.str.trim()}).map(function(i){return{x:i.transform[4],y:i.transform[5],s:i.str}});
+  it.sort(function(a,b){return b.y-a.y||a.x-b.x});
+  var out=[],y=null;
+  it.forEach(function(i){if(y===null||Math.abs(i.y-y)>3){out.push([]);y=i.y}out[out.length-1].push(i)});
+  return out.map(function(l){return l.sort(function(a,b){return a.x-b.x}).map(function(i){return i.s}).join(' ')}).join('\n');
+}
+function readPdf(){
+  var fs=[].slice.call($('u_pdf').files);
+  if(!fs.length){say_('เลือกไฟล์ PDF ก่อน',true);return}
+  var err=function(e){busy(false);say_('อ่านไม่สำเร็จ: '+e.message,true)};
+  busy(true);say_('กำลังอ่าน '+fs.length+' ไฟล์ ใช้เวลาสักครู่...');
+  Promise.all(fs.map(function(f){
+    return Promise.all([encode_('pdf',f),text_(f)]).then(function(r){r[0].text=r[1];return r[0]});
+  })).then(function(files){
+    google.script.run.withFailureHandler(err).withSuccessHandler(function(res){
+      busy(false);READ=res;$('sys').innerHTML=sys_(DAY.record?DAY.record.data:{});calc();
+      say_(res.problems.length?'อ่านไม่ผ่าน '+res.problems.length+' ไฟล์ (ดูรายละเอียดด้านล่าง)':'อ่านครบแล้ว',res.problems.length>0);
+    }).readPdfs(CODE,DATE,files);
+  }).catch(err);
+}
+function encode_(kind,file){return new Promise(function(ok,no){var rd=new FileReader();rd.onload=function(){ok({kind:kind,name:file.name,mime:file.type,base64:rd.result.split(',')[1]})};rd.onerror=no;rd.readAsDataURL(file)})}
+function field_(d,k,label){return '<label>'+label+'<input id="f_'+k+'" inputmode="decimal" value="'+esc(comma_(d[k]))+'"></label>'}
+function shift_(d,title,a,al,b,bl,id){return '<h3>'+title+'<span class="pill" id="p_'+id+'"></span></h3><div class="two">'+field_(d,a,al)+field_(d,b,bl)+'</div><div class="sys" id="s_'+id+'"></div>'}
+function form_(r){
+  var d=r?r.data:{}, h='<div class="card"><h2>PDF จาก POS</h2><p><input id="u_pdf" type="file" multiple accept="application/pdf"></p><button onclick="readPdf()">อ่าน PDF</button><div id="pdfMsg" style="font-weight:600;margin:8px 0"></div><div id="sys">'+sys_(d)+'</div></div><div class="cols">';
+  h+='<div class="card"><h2>น้ำมัน</h2>'+shift_(d,'กะเช้า','d1','Drop','s2','ส่งเงิน','f1')+shift_(d,'กะบ่าย','d3','Drop','s4','ส่งเงิน','f2')+'<h3>ถุงเงินและใบปิดวัน</h3><div class="two">'+field_(d,'bag','ถุงเงินน้ำมัน')+field_(d,'close','ยอดขายใบปิดวัน')+'</div></div>';
+  h+='<div><div class="card am"><h2>อเมซอน</h2>'+shift_(d,'กะเช้า','am1','เงินสดนับได้','abag','ถุงเงินอเมซอน','a1')+'<h3>กะบ่าย<span class="pill" id="p_a2"></span></h3><div class="two">'+field_(d,'am2','เงินสดนับได้')+'</div><div class="sys" id="s_a2"></div></div>';
+  h+='<div class="card"><h2>อื่น ๆ</h2><label>บวกเงินเพิ่มเติม<input id="f_extra" inputmode="decimal" value="'+esc(comma_(d.extra||0))+'"></label><label>รายละเอียด<input id="f_extraNote" value="'+esc(d.extraNote||'')+'"></label><label>'+KIND.photo+' (ถ้ามี)<input id="u_photo" type="file" multiple accept="image/'+'*"></label></div></div></div>';
+  h+='<div class="card total">ยอดฝากธนาคาร (คำนวณอัตโนมัติ)<div class="big" id="dep">-</div><div id="bags"></div></div><div class="card"><label>หมายเหตุ (ต้องใส่ถ้ายอดไม่ตรง เช่น เงินขาดกะเช้า 200 บาท)<textarea id="f_note" rows="3">'+esc(d.note||'')+'</textarea></label><p><button onclick="send()">ส่งตัวเลข (รอบ 1)</button></p><div class="sys">ส่งแล้วจะแก้เองไม่ได้ ฝากเงินเสร็จแล้วกลับมาส่งสลิป</div></div>';
+  return h;
+}
+function calc(){
+  var raw=function(k){var e=$('f_'+k);return e?String(e.value).replace(/,/g,''):''};
+  var n=function(k){return Math.round(Number(raw(k))*100)||0};
+  if(!$('dep'))return;
+  $('dep').textContent=money((n('d1')+n('s2')+n('d3')+n('s4')+n('am1')+n('am2')+n('extra')-n('bag')-n('abag'))/100);
+  $('bags').textContent='หักถุงเงินทั้งหมดแล้ว: '+money((n('bag')+n('abag'))/100);
+  [['f1','pay1',['d1','s2']],['f2','pay2',['d3','s4']],['a1','apos1',['am1']],['a2','apos2',['am2']]].forEach(function(g){
+    var p=$('p_'+g[0]), s=$('s_'+g[0]);if(!p||!s)return;
+    var v=SYSV[g[1]]!=null?SYSV[g[1]]:raw(g[1]);
+    var typed=g[2].some(function(k){return raw(k)!==''});
+    s.textContent=v===''?'':'ยอดในระบบ '+money(v);
+    var d=v===''||!typed?null:g[2].reduce(function(t,k){return t+n(k)},0)-Math.round(Number(v)*100);
+    p.textContent=d===null?'':d?(d<0?'ขาด ':'เกิน ')+money(Math.abs(d)/100):'ตรง';
+    p.className=d?'pill bad':'pill';
+  });
+}
+function comma_(v){
+  var t=String(v==null?'':v).replace(/[^0-9.]/g,''), p=t.split('.');
+  var i=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  return p.length>1?i+'.'+p[1].slice(0,2):i;
+}
+document.addEventListener('input',function(ev){
+  var e=ev.target;
+  if(e&&e.getAttribute&&e.getAttribute('inputmode')==='decimal'){
+    var left=e.value.slice(0,e.selectionStart).replace(/[^0-9.]/g,'').length, v=comma_(e.value), pos=0;
+    e.value=v;
+    while(pos<v.length&&left>0){if(v[pos]!==',')left--;pos++}
+    e.setSelectionRange(pos,pos);
+  }
+  calc();
+});
+function thd(s){return new Date(s+'T12:00:00').toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short'})}
+/** ค้างเกิน 1 วันทำการ (ไม่นับเสาร์อาทิตย์ ยังไม่รู้วันหยุดนักขัตฤกษ์) */
+function late_(s){
+  var d=new Date(s+'T12:00:00'), end=new Date();end.setHours(0,0,0,0);
+  for(d.setDate(d.getDate()+1);d<end;d.setDate(d.getDate()+1)){if(d.getDay()%6!==0)return true}
+  return false;
+}
+function sum_(list){return list.reduce(function(t,p){return t+Math.round(p.deposit*100)},0)/100}
+function queue_(){
+  var list=DAY.queue||[];
+  var h='<div class="card"><h2>งานรอตรวจ</h2>';
+  if(!list.length) return h+'<div class="row">ตรวจครบแล้ว ไม่มีงานค้าง</div></div>';
+  list.forEach(function(q){
+    h+='<div class="row" style="cursor:pointer" onclick="setDate(\''+esc(q.date)+'\')"><div>'+thd(q.date)+' ›<small>ส่งโดย '+esc(q.by)+' · ฝาก '+money(q.deposit)+'</small></div><span class="pill'+(q.bad?' bad':'')+'">'+(q.bad?'ไม่ตรง '+q.bad+' จุด':'ตรงทุกจุด')+'</span></div>';
+  });
+  return h+'</div>';
+}
+/** แถบตรวจงานติดล่างจอ เห็นตลอดสำหรับเจ้าของ */
+function bar_(r){
+  var s=r?r.status:'', off=s!=='รอตรวจ', t;
+  if(!r) t='ผู้จัดการยังไม่ส่งงานวันนี้';
+  else if(s==='รอสลิป') t='รอผู้จัดการส่งสลิป จึงจะอนุมัติได้';
+  else if(s==='รอตรวจ') t='ตรวจแล้วเลือกผลด้านล่าง';
+  else if(s==='อนุมัติ') t='<span class="stamp">✓ ตรวจแล้ว ผ่าน</span> '+who_(r.data)+(r.data.approveNote?'<div>หมายเหตุ: '+esc(r.data.approveNote)+'</div>':'');
+  else t='<span class="stamp back">ส่งกลับแก้</span> '+who_(r.data);
+  var back=s==='รอตรวจ'||s==='อนุมัติ';
+  return '<div class="bar"><div class="barin"><div>'+t+'</div>'+(back?'<input id="reason" placeholder="'+(s==='อนุมัติ'?'เหตุผล (ถ้าจะส่งกลับแก้)':(r.result.bad?'หมายเหตุ (ต้องใส่ เพราะยอดไม่ตรง)':'หมายเหตุ (ใส่หรือไม่ก็ได้)'))+'">':'')+'<div class="two"><button class="alt" onclick="decide(false)"'+(back?'':' disabled data-off')+'>ส่งกลับแก้</button><button class="pass" onclick="decide(true)"'+(off?' disabled data-off':'')+'>✓ อนุมัติ</button></div></div></div>';
+}
+function who_(d){return d.reviewedBy?'โดย '+esc(d.reviewedBy)+' · '+new Date(d.reviewedAt).toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}
+function pending_(){
+  var list=DAY.pending||[];
+  if(!list.length)return '';
+  var h='<div class="card"><h2>เงินรอฝาก</h2><h3>'+list.length+' วัน<span class="pill'+(list.some(function(p){return late_(p.date)})?' bad':'')+'">รวม '+money(sum_(list))+'</span></h3>';
+  list.forEach(function(p){
+    h+='<div class="row" style="cursor:pointer" onclick="setDate(\''+esc(p.date)+'\')"><div>'+thd(p.date)+' ›'+(p.hold?'<small>'+esc(p.hold)+'</small>':'')+'</div><b class="'+(late_(p.date)?'bad':'')+'">'+money(p.deposit)+'</b></div>';
+  });
+  return h+'</div>';
+}
+function slip_(r){
+  var h='<div class="card"><h2>ส่งสลิปฝากเงิน</h2><h3>สลิปนี้รวมวันไหนบ้าง</h3>';
+  (DAY.pending||[]).forEach(function(p){
+    h+='<label class="row" style="margin:0;color:inherit;font-size:15px"><span><input type="checkbox" class="day" value="'+esc(p.date)+'" data-amt="'+p.deposit+'" checked'+(p.date===DATE?' disabled':'')+' onchange="pick_()"> '+thd(p.date)+'</span><b>'+money(p.deposit)+'</b></label>';
+  });
+  h+='<div>ยอดต้องฝากรวม</div><div class="big" id="pickSum">'+money(sum_(DAY.pending||[]))+'</div><label>ยอดตามสลิป<input id="slipAmt" inputmode="decimal"></label><label>รูปสลิป<input id="u_slip" type="file" multiple accept="image/'+'*"></label><label>หมายเหตุ (ถ้ายอดไม่ตรง)<input id="slipNote"></label><p><button onclick="sendSlip()">ส่งสลิป (รอบ 2)</button></p></div>';
+  h+='<div class="card"><h2>ยังไม่ได้ฝาก</h2><label>เหตุผล และเก็บเงินไว้ที่ไหน<input id="holdReason"></label><p><button class="alt" onclick="hold()">บันทึกว่ายังไม่ฝาก</button></p></div>';
+  return h;
+}
+function days_(){return [].slice.call(document.querySelectorAll('input.day')).filter(function(e){return e.checked})}
+function pick_(){$('pickSum').textContent=money(sum_(days_().map(function(e){return{deposit:Number(e.getAttribute('data-amt'))}})))}
+function hold(){var t=$('holdReason').value;run(function(){load();alert('บันทึกแล้ว')}).holdDeposit(CODE,DATE,t)}
+function sendSlip(){
+  var fs=[].slice.call($('u_slip').files), amt=$('slipAmt').value, note=$('slipNote').value;
+  var dates=days_().map(function(e){return e.value});
+  busy(true);
+  Promise.all(fs.map(function(f){return encode_('slip',f)})).then(function(files){
+    run(function(){load();alert('ส่งสลิปแล้ว')}).submitSlip(CODE,DATE,{slip:amt,note:note,files:files,dates:dates});
+  }).catch(fail);
+}
+function send(){
+  var data={}, jobs=[];
+  GROUPS.forEach(function(g){g[1].forEach(function(f){data[f[0]]=$('f_'+f[0]).value})});
+  SYSTEM.forEach(function(f){var e=$('f_'+f[0]);if(e)data[f[0]]=e.value});
+  data.note=$('f_note').value;
+  data.extra=$('f_extra').value||'0';data.extraNote=$('f_extraNote').value;
+  [].forEach.call($('u_photo').files,function(file){jobs.push(encode_('photo',file))});
+  busy(true);
+  Promise.all(jobs).then(function(files){
+    run(function(){READ=null;load();alert('ส่งตัวเลขแล้ว')}).submit(CODE,{date:DATE,data:data,files:files});
+  }).catch(fail);
+}
+function tabs_(){
+  $('tabs').innerHTML=USER&&USER.owner?'<div class="tabs"><button class="'+(VIEW==='day'?'on':'')+'" onclick="goDay()">ตรวจงาน</button><button class="'+(VIEW==='over'?'on':'')+'" onclick="goOver()">ภาพรวม</button></div>':'';
+}
+function goDay(){VIEW='day';load()}
+function goOver(){run(function(list){OVER=list;VIEW='over';MONTH=DATE.slice(0,7);drawOver()}).overview(CODE)}
+function iso_(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function move_(n){var p=MONTH.split('-');MONTH=iso_(new Date(+p[0],+p[1]-1+n,1)).slice(0,7);drawOver()}
+/** รวมขาดและเกินแยกกัน ไม่หักกลบ หน่วยสตางค์ ไม่นับวันที่ส่งกลับแก้ */
+function total_(list){
+  var t={short:[0,0,0,0],over:[0,0,0,0],checked:0,sent:0};
+  list.forEach(function(x){
+    t.sent++; if(x.status==='อนุมัติ')t.checked++;
+    if(x.status==='ส่งกลับแก้')return;
+    x.diff.forEach(function(d,i){var v=Math.round(d*100);if(v<0)t.short[i]+=v;else t.over[i]+=v});
+  });
+  return t;
+}
+function all_(a){return a.reduce(function(s,v){return s+v},0)}
+function baht_(v){return v?(v>0?'+':'')+money(v/100):'0.00'}
+function mname_(m,len){return new Date(m+'-01T12:00:00').toLocaleDateString('th-TH',{month:len,year:'numeric'})}
+function drawOver(){
+  tabs_();
+  $('title').textContent='ภาพรวม';
+  $('datebox').innerHTML='<span class="month"><button onclick="move_(-1)">‹</button><b>'+mname_(MONTH,'long')+'</b><button onclick="move_(1)">›</button></span>';
+  if(document.body)document.body.style.paddingBottom='0';
+  var list=OVER.filter(function(x){return x.date.slice(0,7)===MONTH}), t=total_(list), by={};
+  OVER.forEach(function(x){by[x.date]=x});
+  var p=MONTH.split('-'), y=+p[0], m=+p[1], first=OVER.map(function(x){return x.date}).sort()[0], now=iso_(new Date());
+  var cal='<div class="cal">'+['อา','จ','อ','พ','พฤ','ศ','ส'].map(function(x){return '<i>'+x+'</i>'}).join(''), none=0, i;
+  for(i=new Date(y,m-1,1).getDay();i>0;i--)cal+='<span></span>';
+  for(i=1;i<=new Date(y,m,0).getDate();i++){
+    var k=MONTH+'-'+('0'+i).slice(-2), x=by[k], c='';
+    if(x){
+      c=x.status==='อนุมัติ'?'ok':x.status==='รอตรวจ'?'wait':'mid';
+      if(x.diff.some(function(d){return d<0}))c+=' s';else if(x.diff.some(function(d){return d>0}))c+=' v';
+    }else if(first&&k>first&&k<now){c='none';none++}
+    cal+='<div class="'+c+'" onclick="setDate(\''+k+'\')">'+i+'</div>';
+  }
+  cal+='</div><div class="leg"><span class="ok">■ ตรวจแล้ว</span><span style="color:#9a6200">■ รอตรวจ</span><span style="color:#1a6fe0">■ รอสลิป / ส่งกลับ</span><span class="bad">┅ ยังไม่ส่ง '+none+' วัน</span><span>จุดแดง = ขาด · จุดน้ำเงิน = เกิน</span></div>';
+  var kp=function(l,v,c){return '<div class="card"><span>'+l+'</span><b'+(c?' style="color:'+c+'"':'')+'>'+v+'</b></div>'};
+  var h='<div class="kpis four">'+kp('เงินขาดรวม',baht_(all_(t.short)),'#d60028')+kp('เงินเกินรวม',baht_(all_(t.over)),'#1a6fe0')+kp('ตรวจแล้ว',t.checked+' วัน','#137a46')+kp('ยังไม่ได้ตรวจ',(t.sent-t.checked)+' วัน','#9a6200')+'</div>';
+  var row=function(n,i){return '<tr><td>'+n+'</td><td class="'+(t.short[i]?'bad':'')+'">'+baht_(t.short[i])+'</td><td>'+baht_(t.over[i])+'</td></tr>'};
+  var tbl='<table><tr><th>กะ</th><th>ขาด</th><th>เกิน</th></tr><tr><td class="dept" colspan="3">น้ำมัน</td></tr>'+row('กะเช้า',0)+row('กะบ่าย',1)+'<tr><td class="dept" colspan="3">อเมซอน</td></tr>'+row('กะเช้า',2)+row('กะบ่าย',3)+'</table>';
+  var wait=list.filter(function(x){return x.status!=='อนุมัติ'}).sort(function(a,b){return a.date<b.date?-1:1}).map(function(x){
+    return '<div class="row" style="cursor:pointer" onclick="setDate(\''+x.date+'\')"><span>'+thd(x.date)+' ›</span><span class="pill '+(x.status==='รอตรวจ'?'amber':'bad')+'">'+esc(x.status)+'</span></div>';
+  }).join('')||'<div class="row">ตรวจครบแล้ว</div>';
+  var months=OVER.map(function(x){return x.date.slice(0,7)}).filter(function(v,i,a){return a.indexOf(v)===i}).sort().reverse();
+  var mt='<table><tr><th>เดือน</th><th>ขาด</th><th>เกิน</th><th>ตรวจ</th></tr>'+months.map(function(mm){
+    var s=total_(OVER.filter(function(x){return x.date.slice(0,7)===mm}));
+    return '<tr><td>'+mname_(mm,'short')+'</td><td class="'+(all_(s.short)?'bad':'')+'">'+baht_(all_(s.short))+'</td><td>'+baht_(all_(s.over))+'</td><td>'+s.checked+'/'+s.sent+'</td></tr>';
+  }).join('')+'</table>';
+  var card=function(n,b){return '<div class="card"><h2>'+n+'</h2>'+b+'</div>'};
+  h+='<div class="cols"><div>'+card('ปฏิทินการตรวจ',cal)+card('ยังไม่ได้ตรวจ',wait)+'</div><div>'+card('แยกแผนกและกะ',tbl)+card('รายเดือน',mt)+'</div></div>';
+  $('app').innerHTML=h;
+}
+login();
+</script>
+</body>
+</html>
