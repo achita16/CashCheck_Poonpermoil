@@ -68,6 +68,11 @@ table{width:100%;border-collapse:collapse}td,th{text-align:right;padding:8px 0;b
 .leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#56607a;margin-top:10px}
 #msg{color:#d60028;font-weight:600;text-align:center}
 #msg:not(:empty){background:#fff;border-radius:12px;padding:10px;margin-bottom:10px;box-shadow:0 4px 18px #1f3a7a14}
+.bg-seg{display:flex;background:#e9edf6;border-radius:12px;padding:4px;margin-bottom:14px}.bg-seg div{flex:1;text-align:center;padding:9px;border-radius:9px;font-weight:600;color:#56607a;cursor:pointer}.bg-seg div.sel{background:#fff;color:#1a6fe0;box-shadow:0 1px 4px #0001}.bg-seg b{display:inline-block;background:#9a6200;color:#fff;border-radius:99px;padding:0 8px;margin-left:6px;font-size:12px}
+.bg-chips{display:flex;gap:8px;margin:10px 0 4px;max-width:560px}.bg-chips div{flex:1;border:2px solid #e6e9f0;border-radius:10px;padding:8px 2px;text-align:center;font-size:12.5px;color:#56607a;cursor:pointer}.bg-chips b{display:block;font-size:22px}.bg-chips div.sel{border-color:#9a6200;background:#fff8e8}
+.bg-item{border-top:1px solid #eef0f5;padding:11px 0;display:flex;gap:11px;align-items:center;cursor:pointer}.bg-box{width:24px;height:24px;border-radius:6px;border:2px solid #b8c1d6;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600}.bg-box.tick{background:#1a6fe0;border-color:#1a6fe0}.bg-box.no{background:#d60028;border-color:#d60028}.bg-box.yes{background:#137a46;border-color:#137a46}.bg-item div.t{flex:1}.bg-item small,.bg-st small{display:block;font-size:12.5px;color:#7a8499}.bg-item b{font-weight:600;font-size:17px}
+.bg-open{background:#f7f8fc;border-radius:12px;padding:4px 12px 12px;margin:0 0 12px}.bg-open input{width:100%;margin-top:3px}.bg-btn{display:flex;gap:8px;margin-top:10px}button.bg-bad{background:#fff;color:#d60028;border:1px solid #d60028}
+.bg-st{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid #eef0f5}.bg-go{text-align:center;color:#1a6fe0;font-weight:600;padding-top:10px;border-top:1px solid #eef0f5;cursor:pointer}
 </style>
 </head>
 <body>
@@ -90,7 +95,7 @@ Object.defineProperty(window.google.script, 'run', { get: function () {
     withSuccessHandler: function (f) { ok = f; return run; },
     withFailureHandler: function (f) { bad = f; return run; }
   };
-  ['getDay','readPdfs','submit','submitSlip','holdDeposit','review','overview','getImage'].forEach(function (fn) {
+  ['getDay','readPdfs','submit','submitSlip','holdDeposit','review','overview','getImage','bagCheck'].forEach(function (fn) {
     run[fn] = function () {
       var args = [].slice.call(arguments);
       if (!/^https:.*\/exec$/.test(API_URL)) { bad(new Error('ยังไม่ได้ใส่ลิงก์ /exec ในไฟล์ index.html')); return; }
@@ -112,6 +117,7 @@ var GROUPS = [
   ['ใบปิดวัน', [['close','ยอดขายใบปิดวันน้ำมัน']]]
 ];
 var READ = null, SYSV = {}, VIEW = 'day', OVER = [], MONTH = '';
+var BF = 'todo', SEL = [], BV = {st:'', note:''};
 var KIND = {pdf:'PDF จาก POS', photo:'รูปภาพแนบ', slip:'สลิปฝากเงิน'};
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s == null ? '' : s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
@@ -134,7 +140,7 @@ function show(){
   $('who').textContent=' · สาขา '+USER.branch+' · '+USER.name;
   $('title').textContent=USER.owner?'ตรวจยอดเงินประจำวัน':'นับเงินประจำวัน';
   $('datebox').innerHTML='<input type="date" value="'+DATE+'" onchange="setDate(this.value)"><div>'+esc(new Date(DATE+'T12:00:00').toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+' · สถานะ: <b>'+esc(r?r.status:'ยังไม่ส่ง')+'</b></div>';
-  if(USER.owner) h+=queue_();
+  if(USER.owner) h+=seg_('dep',DAY.bagOpen)+queue_();
   h+=pending_();
   if(r&&r.status==='รอสลิป') h+=slip_(r);
   if(r) h+=review_(r);
@@ -341,7 +347,7 @@ function send(){
   }).catch(fail);
 }
 function tabs_(){
-  $('tabs').innerHTML=USER&&USER.owner?'<div class="tabs"><button class="'+(VIEW==='day'?'on':'')+'" onclick="goDay()">ตรวจงาน</button><button class="'+(VIEW==='over'?'on':'')+'" onclick="goOver()">ภาพรวม</button></div>':'';
+  $('tabs').innerHTML=USER&&USER.owner?'<div class="tabs"><button class="'+(VIEW!=='over'?'on':'')+'" onclick="goDay()">ตรวจงาน</button><button class="'+(VIEW==='over'?'on':'')+'" onclick="goOver()">ภาพรวม</button></div>':'';
 }
 function goDay(){VIEW='day';load()}
 function goOver(){run(function(list){OVER=list;VIEW='over';MONTH=DATE.slice(0,7);drawOver()}).overview(CODE)}
@@ -392,9 +398,99 @@ function drawOver(){
     return '<tr><td>'+mname_(mm,'short')+'</td><td class="'+(all_(s.short)?'bad':'')+'">'+baht_(all_(s.short))+'</td><td>'+baht_(all_(s.over))+'</td><td>'+s.checked+'/'+s.sent+'</td></tr>';
   }).join('')+'</table>';
   var card=function(n,b){return '<div class="card"><h2>'+n+'</h2>'+b+'</div>'};
+  h+=card('สถานะถุงเงิน',bagStatus_());
   h+='<div class="cols"><div>'+card('ปฏิทินการตรวจ',cal)+card('ยังไม่ได้ตรวจ',wait)+'</div><div>'+card('แยกแผนกและกะ',tbl)+card('รายเดือน',mt)+'</div></div>';
   $('app').innerHTML=h;
 }
+/* ---------- ตรวจถุงเงิน (เจ้าของ) ---------- */
+function seg_(on,n){return '<div class="bg-seg"><div class="'+(on==='dep'?'sel':'')+'" onclick="goDay()">เงินฝาก</div><div class="'+(on==='bag'?'sel':'')+'" onclick="goBag()">ถุงเงิน'+(n?'<b>'+n+'</b>':'')+'</div></div>'}
+function goBag(){run(function(list){OVER=list;VIEW='bag';SEL=[];BV={st:'',note:''};BF='todo';drawBag()}).overview(CODE)}
+/** แยกเป็น 3 หมวด วันที่ตรวจรวมกันนับเป็นรายการเดียว */
+function bags_(){
+  var out={todo:[],problem:[],ok:[],okDays:0,todoSum:0}, seen={};
+  OVER.slice().sort(function(a,b){return a.date<b.date?1:-1}).forEach(function(x){
+    if(!x.bags||x.status==='ส่งกลับแก้')return;
+    var c=x.bag;
+    if(!c){out.todo.push(x);out.todoSum+=Math.round(x.bags*100);return}
+    if(c.status==='ok')out.okDays++;
+    var k=c.dates.join(',');
+    if(!seen[k]){seen[k]=1;out[c.status==='ok'?'ok':'problem'].push(c)}
+  });
+  return out;
+}
+function dates_(a){return a.map(thd).join(', ')}
+function gap_(v){var n=Math.round(v*100);return n?(n<0?'ขาด ':'เกิน ')+money(Math.abs(n)/100):'ตรง'}
+function picked_(){return OVER.reduce(function(t,x){return t+(SEL.indexOf(x.date)>=0?Math.round(x.bags*100):0)},0)}
+function chips_(b,click){
+  var one=function(k,l,n,c){return '<div'+(click?' class="'+(BF===k?'sel':'')+'" onclick="bagTab(\''+k+'\')"':'')+'>'+l+'<b style="color:'+c+'">'+n+'</b></div>'};
+  return '<div class="bg-chips">'+one('todo','ยังไม่ตรวจ',b.todo.length,'#9a6200')+one('problem','มีปัญหา',b.problem.length,'#d60028')+one('ok','ตรวจแล้วตรง',b.okDays,'#137a46')+'</div>';
+}
+function bagTab(k){BF=k;SEL=[];BV={st:'',note:''};drawBag()}
+function tick(d){
+  var i=SEL.indexOf(d);
+  if(i<0)SEL.push(d);else SEL.splice(i,1);
+  if(!SEL.length)BV={st:'',note:''};
+  drawBag();
+}
+function edit_(d){
+  var c=OVER.filter(function(x){return x.date===d})[0].bag;
+  if(SEL.indexOf(d)>=0){SEL=[];BV={st:'',note:''}}
+  else{SEL=c.dates.slice();BV={st:comma_(c.statement),note:c.note}}
+  drawBag();
+}
+function panel_(){
+  return '<div class="bg-open"><label>เลือก '+SEL.length+' วัน · ยอดถุงเงิน '+money(picked_()/100)+'</label><label>ยอดตาม Statement<input id="bagSt" inputmode="decimal" value="'+esc(BV.st)+'" oninput="bagCalc()"></label><div class="row" style="border:0"><span>ขาด / เกิน</span><span id="bagDiff">-</span></div><label>หมายเหตุ<input id="bagNote" value="'+esc(BV.note)+'" oninput="BV.note=this.value"></label><div class="bg-btn"><button class="bg-bad" onclick="saveBag(\'problem\')">มีปัญหา</button><button class="pass" onclick="saveBag(\'ok\')">✓ ตรวจแล้ว</button></div></div>';
+}
+function bagCalc(){
+  var e=$('bagSt');if(!e)return;
+  BV.st=comma_(e.value);
+  var t=BV.st.replace(/,/g,''), d=$('bagDiff'), n=Math.round(Number(t)*100)-picked_();
+  d.textContent=t===''?'-':gap_(n/100);
+  d.className=t===''?'':(n?'bad':'ok');
+}
+function saveBag(status){
+  run(function(){
+    run(function(list){OVER=list;SEL=[];BV={st:'',note:''};drawBag()}).overview(CODE);
+  }).bagCheck(CODE,SEL,{statement:BV.st,status:status,note:BV.note});
+}
+function drawBag(){
+  tabs_();
+  $('title').textContent='ตรวจงาน';
+  $('datebox').innerHTML='';
+  if(document.body)document.body.style.paddingBottom='0';
+  var b=bags_(), h='', last='';
+  if(BF==='todo'){
+    b.todo.forEach(function(x){if(SEL.indexOf(x.date)>=0)last=x.date});
+    b.todo.forEach(function(x){
+      var on=SEL.indexOf(x.date)>=0;
+      h+='<div class="bg-item" onclick="tick(\''+esc(x.date)+'\')"><span class="bg-box'+(on?' tick':'')+'">'+(on?'✓':'')+'</span><div class="t">'+thd(x.date)+'<small>'+(on?'กำลังตรวจ':'ยังไม่ได้ตรวจ')+'</small></div><b>'+money(x.bags)+'</b></div>';
+      if(x.date===last)h+=panel_();
+    });
+    if(!h)h='<div class="row">ตรวจครบแล้ว ไม่มีถุงเงินค้าง</div>';
+    else h='<div class="sys" style="text-align:left">ถ้าเงินเข้าบัญชีรวมเป็นยอดเดียว ติ๊กได้หลายวัน</div>'+h;
+  }else{
+    b[BF].forEach(function(c){
+      var on=SEL.indexOf(c.dates[0])>=0;
+      h+='<div class="bg-item" onclick="edit_(\''+esc(c.dates[0])+'\')"><span class="bg-box '+(c.status==='ok'?'yes':'no')+'">'+(c.status==='ok'?'✓':'!')+'</span><div class="t">'+dates_(c.dates)+'<small>ถุง '+money(c.total)+' · Statement '+money(c.statement)+'</small>'+(c.note?'<small>'+esc(c.note)+'</small>':'')+'</div><b class="'+(c.diff?'bad':'ok')+'">'+gap_(c.diff)+'</b></div>';
+      if(on)h+=panel_();
+    });
+    if(!h)h='<div class="row">ไม่มีรายการ</div>';
+  }
+  $('app').innerHTML=seg_('bag',b.todo.length)+'<div class="card"><h2>ตรวจถุงเงิน</h2>'+chips_(b,true)+h+'</div>';
+  bagCalc();
+}
+function bagStatus_(){
+  var b=bags_(), h='<div class="sys" style="text-align:left">นับรวมทุกเดือน</div>'+chips_(b,false);
+  b.problem.forEach(function(c){
+    h+='<div class="bg-st"><div>'+dates_(c.dates)+'<small>ถุง '+money(c.total)+' · Statement '+money(c.statement)+'</small><small>'+esc(c.note)+'</small></div><div class="bad">'+gap_(c.diff)+'</div></div>';
+  });
+  if(b.todo.length){
+    var list=b.todo.slice().reverse();
+    h+='<div class="bg-st"><div>ยังไม่ได้ตรวจ<small>'+dates_(list.map(function(x){return x.date}))+'</small><small>รวม '+money(b.todoSum/100)+'</small></div><div style="color:#9a6200;font-weight:600;white-space:nowrap">'+list.length+' วัน</div></div>';
+  }
+  return h+'<div class="bg-go" onclick="goBag()">ไปตรวจถุงเงิน ›</div>';
+}
+
 login();
 </script>
 </body>
